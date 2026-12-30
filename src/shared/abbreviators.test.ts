@@ -1,5 +1,6 @@
 import {
   abbreviatedEVMAddresses,
+  abbreviatedNanoAddresses,
   abbreviatedSolanaAddresses,
   isAbbreviation,
   krakenAbbreviation,
@@ -7,6 +8,14 @@ import {
 
 const FULL_ADDRESS = '0x6B175474E89094C44Da98b954EedeAC495271d0F';
 const SOLANA_ADDRESS = 'DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK';
+const NANO_ADDRESS = 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3';
+
+const EXPECTED_NANO_ABBREVIATIONS = [
+  'nano_3t6k3...uohr3',
+  'nano_3t6k...ohr3',
+  'nano_3t6k35...cuohr3',
+  'nano_3t6k35gi...oncuohr3',
+];
 
 const EXPECTED_ETH_ABBREVIATIONS = [
   '0x6B175474...1d0F',
@@ -76,6 +85,12 @@ describe('abbreviatedSolanaAddresses()', () => {
   });
 });
 
+describe('abbreviatedNanoAddresses()', () => {
+  it('outputs an array of abbreviated Nano addresses', () => {
+    expect(abbreviatedNanoAddresses(NANO_ADDRESS)).toEqual(EXPECTED_NANO_ABBREVIATIONS);
+  });
+});
+
 describe('krakenAbbreviation()', () => {
   it('abbreviates addresses in Kraken style', () => {
     expect(krakenAbbreviation(FULL_ADDRESS)).toBe('0x6B 1754 ... 9527 1d0F');
@@ -119,6 +134,16 @@ describe('isAbbreviation()', () => {
 
   it('recognizes Kraken-style abbreviations', () => {
     expect(isAbbreviation('0x6B 1754 ... 9527 1d0F', FULL_ADDRESS)).toBe(true);
+  });
+
+  for (const abbrev of EXPECTED_NANO_ABBREVIATIONS) {
+    it(`detects ${abbrev} as a valid Nano abbreviation of ${NANO_ADDRESS}`, () => {
+      expect(isAbbreviation(abbrev, NANO_ADDRESS)).toBe(true);
+    });
+  }
+
+  it('detects a Nano abbreviation of another address as invalid', () => {
+    expect(isAbbreviation('nano_3t6k3...ohr4', NANO_ADDRESS)).toBe(false);
   });
 
   for (const abbrev of INVALID_SOLANA_ABBREVIATIONS) {

@@ -117,7 +117,8 @@ export default function DisplaySettings() {
           </li>
           <li>
             <StyledCode>%p</StyledCode> will be substituted for the address prefix, i.e.{' '}
-            <StyledCode>0x</StyledCode> for EVM addresses, and nothing for Solana addresses.
+            <StyledCode>0x</StyledCode> for EVM addresses, <StyledCode>nano_</StyledCode> for Nano
+            addresses, and nothing for Solana addresses.
           </li>
           <li>
             <StyledCode>%Nl</StyledCode> will be substituted for the left-most{' '}

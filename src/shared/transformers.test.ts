@@ -1,4 +1,4 @@
-import { zeroPaddedAddress } from './transformers';
+import { legacyNanoAddress, zeroPaddedAddress } from './transformers';
 
 describe('zeroPaddedAddress', () => {
   it('outputs an array of two zero-padded addresses', () => {
@@ -10,5 +10,17 @@ describe('zeroPaddedAddress', () => {
 
   it('outputs an empty array for an invalid address', () => {
     expect(zeroPaddedAddress('DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK')).toEqual([]);
+  });
+});
+
+describe('legacyNanoAddress', () => {
+  it('outputs the xrb_ form of a nano_ address', () => {
+    expect(
+      legacyNanoAddress('nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'),
+    ).toEqual(['xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3']);
+  });
+
+  it('outputs an empty array for a non-Nano address', () => {
+    expect(legacyNanoAddress('0x6B175474E89094C44Da98b954EedeAC495271d0F')).toEqual([]);
   });
 });

@@ -2,6 +2,7 @@ import {
   RE_EVM_ADDRESS,
   RE_EVM_BYTES32,
   RE_SOLANA_ADDRESS,
+  RE_NANO_ADDRESS,
   RE_ADDRESSES_OR_BYTES32,
 } from './regexps';
 
@@ -110,6 +111,41 @@ const SOLANA_NON_MATCHES = [
   ['DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKOO', 'contains invalid character O'],
 ];
 
+const NANO_MATCHES = [
+  ['nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3', 'a standard Nano address'],
+  [
+    'foo nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3 bar',
+    'a surrounded Nano address',
+  ],
+  [
+    'xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+    'a legacy xrb_ Nano address',
+  ],
+];
+
+const NANO_NON_MATCHES = [
+  [
+    'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr',
+    'a Nano address one character too short',
+  ],
+  [
+    'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr31',
+    'a Nano address one character too long',
+  ],
+  [
+    'nano_5t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+    'a Nano address starting with 5',
+  ],
+  [
+    'nano_3t0k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+    'a Nano address containing invalid character 0',
+  ],
+  [
+    'ban_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+    'an address with another prefix',
+  ],
+];
+
 describe('RE_EVM_ADDRESS', () => {
   for (const [input, descr] of EVM_ADDRESS_MATCHES) {
     it(`matches ${descr}`, () => {
@@ -152,11 +188,26 @@ describe('RE_SOLANA_ADDRESS', () => {
   }
 });
 
+describe('RE_NANO_ADDRESS', () => {
+  for (const [input, descr] of NANO_MATCHES) {
+    it(`matches ${descr}`, () => {
+      expect(input).toMatch(RE_NANO_ADDRESS);
+    });
+  }
+
+  for (const [input, descr] of NANO_NON_MATCHES) {
+    it(`doesn't match ${descr}`, () => {
+      expect(input).not.toMatch(RE_NANO_ADDRESS);
+    });
+  }
+});
+
 describe('RE_ADDRESSES_OR_BYTES32', () => {
   for (const [input, descr] of [
     ...EVM_ADDRESS_MATCHES,
     ...EVM_BYTES32_MATCHES,
     ...SOLANA_MATCHES,
+    ...NANO_MATCHES,
   ]) {
     it(`matches ${descr}`, () => {
       expect(input).toMatch(RE_ADDRESSES_OR_BYTES32);

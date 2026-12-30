@@ -25,6 +25,7 @@ const defaultSites = [
   'https://solana.fm/*',
   'https://explorer.solana.com/*',
   'https://orbmarkets.io/*',
+  'https://nanexplorer.com/*',
 
   // Multisig management services
   'https://app.safe.global/*',

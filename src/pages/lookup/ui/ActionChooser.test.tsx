@@ -9,6 +9,7 @@ import ActionChooser from './ActionChooser';
 
 const EVM_ADDRESS = '0xe3D82337F79306712477b642EF59B75dD62eF109';
 const SOLANA_ADDRESS = 'DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK';
+const NANO_ADDRESS = 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3';
 
 const COMMON_ACTIONS = ['Copy address to clipboard', 'Search via DuckDuckGo', 'Search via Google'];
 
@@ -85,6 +86,31 @@ describe('ActionChooser', () => {
     await getActionLabels();
 
     await userEvent.click(screen.getByRole('option', { name: action }));
+
+    expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
+    expect(log).toHaveBeenCalledWith(`rolod0x: Opening ${url} from my label`);
+    open.mockRestore();
+    log.mockRestore();
+  });
+
+  it('offers the Nano block explorer for a Nano address', async () => {
+    await renderActionChooser(NANO_ADDRESS);
+
+    expect(await getActionLabels()).toEqual([
+      ...COMMON_ACTIONS,
+      'View on nanexplorer.com',
+      'View on OpenSea',
+    ]);
+  });
+
+  it('View on nanexplorer.com opens the Nano address on that explorer', async () => {
+    const url = `https://nanexplorer.com/nano/accounts/${NANO_ADDRESS}`;
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await renderActionChooser(NANO_ADDRESS);
+    await getActionLabels();
+
+    await userEvent.click(screen.getByRole('option', { name: 'View on nanexplorer.com' }));
 
     expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
     expect(log).toHaveBeenCalledWith(`rolod0x: Opening ${url} from my label`);

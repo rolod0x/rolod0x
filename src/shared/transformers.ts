@@ -13,4 +13,9 @@ export function zeroPaddedAddress(address: string): string[] {
   return addrs;
 }
 
-export const TRANSFORMER_FUNCTIONS = [zeroPaddedAddress];
+// Nano accounts can also be written with the legacy xrb_ prefix.
+export function legacyNanoAddress(address: string): string[] {
+  return address.startsWith('nano_') ? ['xrb_' + address.slice(5)] : [];
+}
+
+export const TRANSFORMER_FUNCTIONS = [zeroPaddedAddress, legacyNanoAddress];

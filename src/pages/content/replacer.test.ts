@@ -64,6 +64,7 @@ describe('replacer', () => {
     0xe3D82337F79306712477b642EF59B75dD62eF109 my label       // ERC-55
     0x1803982898d6a8e832177fca8fd763b9060c3b5d another label  // all lowercase
     DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK Solana label // Solana
+    nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3 Nano label // Nano
   `);
   const exact = new Formatter('%n | %4r');
   const guess = new Formatter('?%n? %4r');
@@ -233,6 +234,36 @@ describe('replacer', () => {
       'DYw8jCTfwH...KUmG5CNSKK',
       '?Solana label? NSKK',
     );
+  });
+
+  it('replaces a full Nano address', () => {
+    expectSpanReplacement(
+      'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+      'Nano label | ohr3',
+    );
+  });
+
+  it('replaces the legacy xrb_ form of a Nano address', () => {
+    expectSpanReplacement(
+      'xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+      'Nano label | ohr3',
+    );
+  });
+
+  it('replaces Nano abbreviation with a guess', () => {
+    expectSpanReplacement('nano_3t6k3...uohr3', '?Nano label? ohr3');
+  });
+
+  it('replaces Nano abbreviation linked to known Nano address with exact match', () => {
+    expectLinkReplacement(
+      'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+      'nano_3t6k3...uohr3',
+      'Nano label | ohr3',
+    );
+  });
+
+  it("doesn't replace an unknown Nano address", () => {
+    expectNoSpanReplacement('nano_11131a3ia3a81w61k4id3i8iw5ri46b3871o4rdji8at5eg3t9izij86w3hz');
   });
 
   it("doesn't replace an unknown Solana address", () => {
