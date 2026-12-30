@@ -1,6 +1,7 @@
 import { getAddress } from 'ethers';
 import { isAddress } from '@solana/addresses';
 
+import { getCanonicalNanoAddress } from './nano';
 import { Address, Label, Comment, ParsedEntries } from './types';
 
 export class ParseError extends Error {
@@ -49,6 +50,11 @@ export class Parser {
       return;
     }
 
+    const isNano = this.parseNanoLine(line, lineIndex);
+    if (isNano) {
+      return;
+    }
+
     const isSolana = this.parseSolanaLine(line, lineIndex);
     if (isSolana) {
       return;
@@ -93,6 +99,24 @@ export class Parser {
       throw err;
     }
 
+    this.addEntry(canonical, label, comment);
+    return true;
+  }
+
+  private parseNanoLine(line: string, lineIndex: number): boolean {
+    const labelLineRe =
+      /^\s*((?:nano|xrb)_[13][13-9a-km-uw-z]{59})\s+(.+?)(?:\s+\/\/\s*(.*?)\s*)?$/i;
+    const m = labelLineRe.exec(line);
+    if (!m) {
+      return false;
+    }
+
+    const [address, label, comment] = this.parseLineParts(m, line, lineIndex);
+
+    const canonical = getCanonicalNanoAddress(address);
+    if (!canonical) {
+      throw new ParseError(lineIndex + 1, 'Bad Nano address checksum');
+    }
     this.addEntry(canonical, label, comment);
     return true;
   }

@@ -125,6 +125,26 @@ export default function ActionChooser({
     ['View on orbmarkets.io', solanaExplorerActionFactory('https://orbmarkets.io/address/')],
   ];
 
+  const nanoExplorerActionTuples: ActionTuple[] = [
+    [
+      'View on nanexplorer.com',
+      urlActionFactory(
+        (inputs: ActionInputs) => `https://nanexplorer.com/nano/accounts/${inputs.address}`,
+      ),
+    ],
+  ];
+
+  const explorerActionTuples = (address: string): ActionTuple[] => {
+    switch (getAddressType(address)) {
+      case AddressType.Solana:
+        return solanaExplorerActionTuples;
+      case AddressType.Nano:
+        return nanoExplorerActionTuples;
+      default:
+        return evmExplorerActionTuples;
+    }
+  };
+
   const evmExplorerActionTuples: ActionTuple[] = [
     ['View on blockscan.com', blockExplorerActionFactory('blockscan.com')],
 
@@ -171,9 +191,7 @@ export default function ActionChooser({
     ['Copy address to clipboard', clipboardWriteAction],
     ['Search via DuckDuckGo', searchEngineActionFactory(duckduckgoSearchUrlGenerator)],
     ['Search via Google', searchEngineActionFactory(googleSearchUrlGenerator)],
-    ...(getAddressType(selectedItem.address) === AddressType.Solana
-      ? solanaExplorerActionTuples
-      : evmExplorerActionTuples),
+    ...explorerActionTuples(selectedItem.address),
     ['View on OpenSea', openSeaActionFactory()],
   ] as const;
 

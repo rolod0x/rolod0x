@@ -91,3 +91,38 @@ describe('findAddress', () => {
     expect(findAddress(`<span data-commit="${NOT_SOLANA}">foo</span>`)).toBeNull();
   });
 });
+
+describe('Nano addresses', () => {
+  const NANO = 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3';
+
+  it('getCanonicalAddress returns the nano_ form of a valid address', () => {
+    expect(getCanonicalAddress(NANO)).toBe(NANO);
+    expect(
+      getCanonicalAddress('xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'),
+    ).toBe(NANO);
+    expect(getCanonicalAddress(NANO.toUpperCase())).toBe(NANO);
+  });
+
+  it('getCanonicalAddress returns null for a bad checksum', () => {
+    expect(
+      getCanonicalAddress('nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr1'),
+    ).toBeNull();
+  });
+
+  it('findAddress finds a Nano address in a URL', () => {
+    expect(findAddress(`https://nanexplorer.com/nano/accounts/${NANO}`)).toBe(NANO);
+  });
+
+  it('findAddress skips a Nano address with a bad checksum', () => {
+    expect(
+      findAddress(
+        'https://example.com/nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr1',
+      ),
+    ).toBeNull();
+  });
+
+  it('findAddress prefers an EVM address', () => {
+    const evm = '0xe3D82337F79306712477b642EF59B75dD62eF109';
+    expect(findAddress(`${NANO} ${evm}`)).toBe(evm);
+  });
+});

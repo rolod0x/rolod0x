@@ -1,7 +1,10 @@
 import { Label, Address } from './types';
 
+// 0x for EVM addresses, nano_ (or xrb_) for Nano addresses, nothing for Solana.
+const RE_ADDRESS_PREFIX = /^(0x|nano_|xrb_)/;
+
 export function extractAddressDigits(address: Address, start: number, end: number): string {
-  return address.replace(/^0x/, '').slice(start, end);
+  return address.replace(RE_ADDRESS_PREFIX, '').slice(start, end);
 }
 
 export class Formatter {
@@ -12,8 +15,8 @@ export class Formatter {
   }
 
   format(label: Label, address: Address): string {
-    const prefix = address.startsWith('0x') ? '0x' : '';
-    const trimmed = address.replace(/^0x/, '');
+    const prefix = address.match(RE_ADDRESS_PREFIX)?.[0] ?? '';
+    const trimmed = address.replace(RE_ADDRESS_PREFIX, '');
     return this.formatString
       .replace('%p', prefix)
       .replace('%n', label)

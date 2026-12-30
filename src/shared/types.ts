@@ -4,6 +4,7 @@ export type Comment = string;
 export enum AddressType {
   EVM = 'EVM',
   Solana = 'Solana',
+  Nano = 'Nano',
 }
 
 export interface AddressLabel {

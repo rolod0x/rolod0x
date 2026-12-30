@@ -267,6 +267,40 @@ describe('Parser', () => {
     expect(parser.duplicates).toEqual(['0xe3D82337F79306712477b642EF59B75dD62eF109']);
   });
 
+  it('parses a Nano address', () => {
+    const parser = new Parser(
+      'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3 my nano label // comment',
+    );
+    expect(parser.parsedEntries).toEqual([
+      {
+        address: 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+        label: 'my nano label',
+        comment: 'comment',
+      },
+    ]);
+  });
+
+  it('parses a legacy xrb_ Nano address into its nano_ form', () => {
+    const parser = new Parser(
+      'xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3 my nano label',
+    );
+    expect(parser.parsedEntries).toEqual([
+      {
+        address: 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+        label: 'my nano label',
+      },
+    ]);
+  });
+
+  it('rejects a Nano address with a bad checksum', () => {
+    expect(
+      () =>
+        new Parser(
+          'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr1 my nano label',
+        ),
+    ).toThrow('Bad Nano address checksum on line 1');
+  });
+
   it('parses a single Solana address', () => {
     const parser = new Parser(
       'DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK my solana label // comment',

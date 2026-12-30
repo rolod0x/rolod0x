@@ -81,6 +81,17 @@ const ABBREVIATION_LENGTHS_SOLANA = [
   [4, 4],
 ];
 
+const ABBREVIATION_LENGTHS_NANO = [
+  // On nanexplorer.com, addresses are abbreviated in the form
+  // nano_12345...12345
+  [5, 5],
+
+  // Common short forms, e.g. nano_1234...1234 and nano_123456...123456
+  [4, 4],
+  [6, 6],
+  [8, 8],
+];
+
 export function abbreviatedEVMAddresses(address: string): string[] {
   return ABBREVIATION_LENGTHS_EVM.map(
     ([left, right]: [number, number]) =>
@@ -100,11 +111,21 @@ export function abbreviatedSolanaAddresses(address: string): string[] {
   );
 }
 
+// The prefix (nano_) is kept, and the lengths count the characters after it.
+export function abbreviatedNanoAddresses(address: string): string[] {
+  const prefixLength = address.indexOf('_') + 1;
+  return ABBREVIATION_LENGTHS_NANO.map(
+    ([left, right]: [number, number]) =>
+      address.slice(0, prefixLength + left) + '...' + address.slice(-right),
+  );
+}
+
 export type AbbreviationFunc = (address: string) => string[];
 
 export const ABBREVIATION_FUNCTIONS: Record<AddressType, AbbreviationFunc[]> = {
   [AddressType.EVM]: [abbreviatedEVMAddresses, (addr: string) => [krakenAbbreviation(addr)]],
   [AddressType.Solana]: [abbreviatedSolanaAddresses],
+  [AddressType.Nano]: [abbreviatedNanoAddresses],
 };
 
 const isKrakenAbbreviation = (abbreviation: string, fullAddress: string): boolean => {
@@ -140,10 +161,20 @@ const isSolanaAbbreviation = (abbreviation: string, fullAddress: string): boolea
   return fullAddress.startsWith(start) && fullAddress.endsWith(end || '');
 };
 
+const isNanoAbbreviation = (abbreviation: string, fullAddress: string): boolean => {
+  const nanoMatch = abbreviation.match(
+    /^((?:nano|xrb)_[13-9a-km-uw-z]+)(?:\.\.\.([13-9a-km-uw-z]+))?$/,
+  );
+  if (!nanoMatch) return false;
+  const [, start, end] = nanoMatch;
+  return fullAddress.startsWith(start) && fullAddress.endsWith(end || '');
+};
+
 const ABBREVIATION_MATCHERS = [
   isKrakenAbbreviation,
   isStandardEVMAbbreviation,
   isSolanaAbbreviation,
+  isNanoAbbreviation,
 ];
 
 export function isAbbreviation(abbreviation: string, fullAddress: string): boolean {

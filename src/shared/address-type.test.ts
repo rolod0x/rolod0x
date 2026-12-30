@@ -9,6 +9,10 @@ describe('isAddressTypeCaseSensitive', () => {
   it('returns true for Solana', () => {
     expect(isAddressTypeCaseSensitive(AddressType.Solana)).toBe(true);
   });
+
+  it('returns false for Nano', () => {
+    expect(isAddressTypeCaseSensitive(AddressType.Nano)).toBe(false);
+  });
 });
 
 describe('getAddressType', () => {
@@ -18,6 +22,18 @@ describe('getAddressType', () => {
 
   it('returns Solana for a Solana address', () => {
     expect(getAddressType('DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK')).toBe(AddressType.Solana);
+  });
+
+  it('returns Nano for a Nano address', () => {
+    expect(
+      getAddressType('nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'),
+    ).toBe(AddressType.Nano);
+  });
+
+  it('returns Nano for a legacy xrb_ address', () => {
+    expect(getAddressType('xrb_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3')).toBe(
+      AddressType.Nano,
+    );
   });
 
   it('returns null for anything else', () => {

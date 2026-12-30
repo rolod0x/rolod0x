@@ -51,6 +51,20 @@ describe('Formatter', () => {
     expect(formatter.format(label, solanaAddr)).toEqual(`${label} (DYw8…NSKK)`);
   });
 
+  it('formats a label with the nano_ prefix of a Nano address', () => {
+    const formatter = new Formatter('%n (%p%4l…%4r)');
+    expect(
+      formatter.format(label, 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'),
+    ).toEqual(`${label} (nano_3t6k…ohr3)`);
+  });
+
+  it('formats a label with internal digits of a Nano address', () => {
+    const formatter = new Formatter('%2i4 ... %-8i4');
+    expect(
+      formatter.format(label, 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'),
+    ).toEqual('6k35 ... oncu');
+  });
+
   it('formats a label with internal digits of a Solana address', () => {
     const formatter = new Formatter('%2i4 ... %-8i4');
     expect(formatter.format(label, solanaAddr)).toEqual('w8jC ... mG5C');
